@@ -325,14 +325,14 @@
         <div class="departure-list" id="sannomiyaBusList"></div>
       </div>
 
-      <!-- 4. 空港行きバス（神戸・関空 合算で直近2本） -->
+      <!-- 4. 空港行きバス -->
       <div class="card">
         <div class="card-header">
           <div class="route-title">
             <span class="badge airport">✈️ 空港バス</span>
             <span>空港行きバス</span>
           </div>
-          <span class="stop-sub">シェラトン発（神戸・関空合算）</span>
+          <span class="stop-sub">神戸ベイシェラトン発</span>
         </div>
         <div class="departure-list" id="airportBusList"></div>
       </div>
@@ -353,7 +353,7 @@
 
     <p class="note">
       ※ 天気予報は六甲アイランド（34.6889, 135.2694）の週間予報をOpen-Meteo APIからリアルタイム取得しています。<br>
-      ※ 発車時刻は運行間隔をもとにした標準ダイヤ（サンプル）を内蔵しています。コード内の <code>TIMETABLES</code> 配列を実際の時刻表に書き換えると完全一致のカウントダウンになります。
+      ※ 関西空港行きは事前予約制のためご注意ください。
     </p>
   </div>
 
@@ -361,7 +361,6 @@
     const ROKKO_ISLAND_LAT = 34.6889;
     const ROKKO_ISLAND_LON = 135.2694;
 
-    // ダークモードの初期化と切り替え
     function applyTheme(isDark) {
       document.body.classList.toggle('dark', isDark);
       const btn = document.getElementById('themeToggle');
@@ -385,9 +384,7 @@
       applyTheme(nextDark);
       try {
         localStorage.setItem('rokko_dashboard_theme', nextDark ? 'dark' : 'light');
-      } catch (e) {
-        // file:// 制限等で保存できない場合は無視
-      }
+      } catch (e) {}
     }
 
     function buildHourlyTimes(startHour, endHour, minutesList) {
@@ -403,28 +400,93 @@
     const TIMETABLES = {
       liner: {
         dest: '魚崎・住吉方面',
-        weekday: buildHourlyTimes(5, 23, [0, 8, 16, 24, 32, 40, 48, 56]),
-        holiday: buildHourlyTimes(5, 23, [2, 12, 22, 32, 42, 52])
+        weekday: [
+          '05:50',
+          '06:00', '06:09', '06:19', '06:29', '06:39', '06:48', '06:58',
+          ...buildHourlyTimes(7, 19, [5, 11, 17, 23, 29, 35, 41, 47, 53, 59]),
+          '20:05', '20:12', '20:18', '20:24', '20:30', '20:36', '20:42', '20:48', '20:55',
+          '21:01', '21:07', '21:13', '21:19', '21:25', '21:31', '21:37', '21:43', '21:49', '21:55',
+          '22:01', '22:09', '22:18', '22:28', '22:38', '22:48', '22:57',
+          '23:04', '23:15', '23:24', '23:34', '23:45', '23:55'
+        ],
+        holiday: [
+          '05:50',
+          '06:00', '06:10', '06:20', '06:30', '06:40', '06:50',
+          ...buildHourlyTimes(7, 21, [0, 8, 16, 24, 32, 40, 48, 56]),
+          '22:04', '22:13', '22:23', '22:33', '22:43', '22:53',
+          '23:04', '23:15', '23:25', '23:35', '23:45', '23:55'
+        ]
       },
       mikage: {
-        dest: 'JR住吉・阪神御影行き',
-        weekday: buildHourlyTimes(6, 22, [5, 20, 35, 50]),
-        holiday: buildHourlyTimes(7, 22, [10, 30, 50])
+        dest: '阪神御影・阪急御影駅南行き',
+        weekday: [
+          '06:30', '06:50',
+          '07:10', '07:30', '07:50',
+          '08:10', '08:30', '08:50',
+          '09:10', '09:30',
+          '10:00', '10:30',
+          '11:00', '11:30',
+          '12:00', '12:30',
+          '13:00', '13:30',
+          '14:00', '14:30',
+          '15:00', '15:30', '15:50',
+          '16:10', '16:30', '16:50',
+          '17:10', '17:30', '17:50',
+          '18:10', '18:30', '18:50',
+          '19:10', '19:30',
+          '20:00', '20:30'
+        ],
+        holiday: [
+          '06:50',
+          ...buildHourlyTimes(7, 19, [20, 50]),
+          '20:20'
+        ]
       },
-      sannomiya: {
-        dest: '三宮（地下鉄三宮駅前）行き',
-        weekday: buildHourlyTimes(6, 22, [0, 15, 30, 45]),
-        holiday: buildHourlyTimes(7, 22, [5, 25, 45])
+      sannomiya21: {
+        dest: '新神戸駅行（三宮経由）',
+        weekday: ['06:45', '08:45', '10:45', '14:45', '16:45', '18:45', '20:45'],
+        holiday: ['06:45', '08:45', '10:45', '14:45', '16:45', '18:45', '20:45']
+      },
+      sannomiya23: {
+        dest: '神戸三宮行',
+        weekday: [
+          '07:15', '07:45',
+          '08:15',
+          '09:15', '09:45',
+          '10:15',
+          '11:45',
+          '12:45',
+          '13:45',
+          '15:45',
+          '17:15', '17:45',
+          '18:15',
+          '19:15', '19:45',
+          '20:15'
+        ],
+        holiday: [
+          '07:15', '07:45',
+          '08:15',
+          '09:15', '09:45',
+          '10:15',
+          '11:45',
+          '12:45',
+          '13:45',
+          '15:45',
+          '17:15', '17:45',
+          '18:15',
+          '19:15', '19:45',
+          '20:15'
+        ]
       },
       ukb: {
         dest: '神戸空港行き',
-        weekday: ['06:50', '07:50', '08:50', '09:50', '10:50', '11:50', '12:50', '13:50', '14:50', '15:50', '16:50', '17:50', '18:50', '19:50'],
-        holiday: ['06:50', '07:50', '08:50', '09:50', '10:50', '11:50', '12:50', '13:50', '14:50', '15:50', '16:50', '17:50', '18:50', '19:50']
+        weekday: ['09:00', '11:30', '14:30', '17:30', '20:02'],
+        holiday: ['09:00', '11:30', '14:30', '17:30', '20:02']
       },
       kix: {
-        dest: '関西国際空港行き',
-        weekday: ['06:10', '07:10', '08:10', '09:10', '10:40', '12:10', '13:40', '15:10', '16:40', '18:10'],
-        holiday: ['06:10', '07:10', '08:10', '09:10', '10:40', '12:10', '13:40', '15:10', '16:40', '18:10']
+        dest: '関西空港行き（要予約）',
+        weekday: ['06:23', '06:58', '07:38', '08:18', '08:58', '09:58', '11:58'],
+        holiday: ['06:23', '06:58', '07:38', '08:18', '08:58', '09:58', '11:58']
       }
     };
 
@@ -459,34 +521,33 @@
       return upcoming;
     }
 
-    function getMergedAirportDepartures(now) {
+    function getMergedDepartures(keys, now) {
       const merged = [];
-      const keys = ['ukb', 'kix'];
 
       for (const key of keys) {
         const route = TIMETABLES[key];
         const todayList = isHolidayOrWeekend(now) ? route.holiday : route.weekday;
-        let addedForToday = 0;
+        let added = 0;
 
         for (const timeStr of todayList) {
           const [hh, mm] = timeStr.split(':').map(Number);
           const depDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
           if (depDate >= now) {
             merged.push({ dest: route.dest, time: depDate, isTomorrow: false });
-            addedForToday++;
-            if (addedForToday === 2) break;
+            added++;
+            if (added === 2) break;
           }
         }
 
-        if (addedForToday < 2) {
+        if (added < 2) {
           const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
           const tomorrowList = isHolidayOrWeekend(tomorrow) ? route.holiday : route.weekday;
           for (const timeStr of tomorrowList) {
             const [hh, mm] = timeStr.split(':').map(Number);
             const depDate = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), hh, mm, 0);
             merged.push({ dest: route.dest, time: depDate, isTomorrow: true });
-            addedForToday++;
-            if (addedForToday === 2) break;
+            added++;
+            if (added === 2) break;
           }
         }
       }
@@ -549,8 +610,8 @@
 
       renderDepartureItems('linerList', getNextDepartures('liner', now), 'liner-item', now);
       renderDepartureItems('mikageBusList', getNextDepartures('mikage', now), 'local-item', now);
-      renderDepartureItems('sannomiyaBusList', getNextDepartures('sannomiya', now), 'local-item', now);
-      renderDepartureItems('airportBusList', getMergedAirportDepartures(now), 'airport-item', now);
+      renderDepartureItems('sannomiyaBusList', getMergedDepartures(['sannomiya21', 'sannomiya23'], now), 'local-item', now);
+      renderDepartureItems('airportBusList', getMergedDepartures(['ukb', 'kix'], now), 'airport-item', now);
     }
 
     async function fetchWeather() {
