@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>おでかけナビ：最寄り交通＆週間天気</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --sub: #64748b;
+            --primary: #2563eb;
+            --train: #0284c7;
+            --bus: #059669;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .clock {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: #dbeafe;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1 1 220px;
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            /* iOSでフォーカス時の自動ズームを防止 */
+            background: var(--card);
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        button {
+            min-height: 44px;
+            padding: 10px 18px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        button:active {
+            opacity: 0.8;
+        }
+
+        button.sub-btn {
+            background: #e2e8f0;
+            color: var(--text);
+            padding: 10px 14px;
+            font-size: 0.9rem;
+        }
+
+        .location-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            color: var(--sub);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .badge {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            color: #fff;
+        }
+
+        .badge.train {
+            background: var(--train);
+        }
+
+        .badge.bus {
+            background: var(--bus);
+        }
+
+        .station-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+        }
+
+        .departure-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .departure-item.train-item {
+            border-left-color: var(--train);
+        }
+
+        .departure-item.bus-item {
+            border-left-color: var(--bus);
+        }
+
+        .departure-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .dep-info {
+            display: flex;
+            flex-direction: column;
+            padding-right: 8px;
+        }
+
+        .dep-dest {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .dep-time {
+            font-size: 0.82rem;
+            color: var(--sub);
+        }
+
+        .mins {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .mins span {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 2px;
+        }
+
+        .urgent {
+            color: #dc2626;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        @media (max-width: 640px) {
+            .weather-grid {
+                grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+            }
+        }
+
+        .w-day {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 10px 6px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .w-date {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--sub);
+        }
+
+        .w-icon {
+            font-size: 1.6rem;
+            margin: 6px 0;
+        }
+
+        .w-temp {
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .w-max {
+            color: #ef4444;
+        }
+
+        .w-min {
+            color: #3b82f6;
+        }
+
+        .w-pop {
+            font-size: 0.75rem;
+            color: var(--sub);
+            margin-top: 2px;
+        }
+
+        .note {
+            font-size: 0.78rem;
+            color: var(--sub);
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+
+        .map-link {
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .status-msg {
+            text-align: center;
+            padding: 20px;
+            color: var(--sub);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚉 最寄り交通 ＆ 週間天気</h1>
+            <div class="clock" id="clock">--:--:--</div>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="placeInput" placeholder="駅名・住所・施設名を入力（例: 六甲アイランド, 三ノ宮）" value="六甲アイランド">
+            <button type="button" onclick="searchLocation()">検索</button>
+            <button type="button" class="sub-btn" onclick="useCurrentLocation()">📍現在地</button>
+        </div>
+
+        <div class="location-bar">
+            <span id="currentPlaceLabel">表示地点: 読み込み中...</span>
+            <a id="gmapsLink" class="map-link" href="#" target="_blank" rel="noopener">Googleマップで周辺を確認 ↗</a>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <span class="badge train">🚃 最寄りの電車</span>
+                    <span style="font-size:0.78rem; color:var(--sub);">直近2本</span>
+                </div>
+                <div class="station-name" id="trainStationName">---</div>
+                <div id="trainList">
+                    <div class="status-msg">読み込み中...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="badge bus">🚌 最寄りのバス</span>
+                    <span style="font-size:0.78rem; color:var(--sub);">直近2本</span>
+                </div>
+                <div class="station-name" id="busStopName">---</div>
+                <div id="busList">
+                    <div class="status-msg">読み込み中...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span style="font-weight:700; font-size:0.95rem;">🌤 今後1週間の天気予報</span>
+                <span style="font-size:0.78rem; color:var(--sub);">Open-Meteo</span>
+            </div>
+            <div class="weather-grid" id="weatherGrid">
+                <div class="status-msg">天気を取得中...</div>
+            </div>
+        </div>
+
+        <p class="note">
+      ※ 天気予報はOpen-Meteoから取得しています。電車・バスの発車分数はデモ用シミュレーション表示です。<br>
+      ※ iPadの「ファイル」アプリ（file://）から開く場合、ブラウザ制限により「📍現在地」が使えないことがあります。その際は地名検索をご利用ください。
+    </p>
+    </div>
+
+    <script>
+    let currentTrainSchedule = [];
+    let currentBusSchedule = [];
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('ja-JP');
+      renderDepartures();
+    }
+    setInterval(updateClock, 1000);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      searchLocation();
+    });
+
+    document.getElementById('placeInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') searchLocation();
+    });
+
+    async function searchLocation() {
+      const query = document.getElementById('placeInput').value.trim();
+      if (!query) return;
+
+      document.getElementById('currentPlaceLabel').textContent = `「${query}」を検索中...`;
+
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=ja&format=json`);
+        const data = await res.json();
+
+        if (data.results && data.results.length > 0) {
+          const place = data.results[0];
+          const displayName = `${place.name}${place.admin1 ? '（' + place.admin1 + '）' : ''}`;
+          applyLocation(place.latitude, place.longitude, displayName, query);
+        } else {
+          document.getElementById('currentPlaceLabel').textContent = `地点: ${query}（座標未特定のためデフォルト気象データ表示）`;
+          applyLocation(34.6901, 135.2686, query, query);
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById('currentPlaceLabel').textContent = '地点の検索に失敗しました';
+      }
+    }
+
+    function useCurrentLocation() {
+      if (location.protocol === 'file:') {
+        alert('ローカルファイル（file://）から開いているため現在地を取得できません。上の入力欄から地名で検索してください。');
+        return;
+      }
+      if (!navigator.geolocation) {
+        alert('お使いのブラウザは現在地取得に対応していません。');
+        return;
+      }
+      document.getElementById('currentPlaceLabel').textContent = '現在地を取得中...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          document.getElementById('placeInput').value = '現在地';
+          applyLocation(latitude, longitude, `現在地 (${latitude.toFixed(3)}, ${longitude.toFixed(3)})`, `${latitude},${longitude}`);
+        },
+        () => {
+          alert('現在地の取得が許可されませんでした。');
+          document.getElementById('currentPlaceLabel').textContent = '現在地を取得できませんでした';
+        }
+      );
+    }
+
+    function applyLocation(lat, lon, label, rawQuery) {
+      document.getElementById('currentPlaceLabel').textContent = `表示地点: ${label}`;
+      document.getElementById('gmapsLink').href = `https://www.google.com/maps/search/駅+バス停/@${lat},${lon},15z`;
+
+      generateTransitData(rawQuery);
+      fetchWeather(lat, lon);
+    }
+
+    function generateTransitData(placeName) {
+      const cleanName = placeName.replace(/駅$/, '');
+      const presets = {
+        '六甲アイランド': {
+          station: 'アイランドセンター駅（六甲ライナー）',
+          trains: ['住吉・魚崎方面（普通）', 'マリンパーク行き（普通）'],
+          busStop: '六甲アイランドセンター バス停',
+          buses: ['阪神御影・JR住吉行き', '三宮バスターミナル行き']
+        },
+        '三ノ宮': {
+          station: 'JR三ノ宮駅 / 阪急神戸三宮駅',
+          trains: ['大阪・京都方面（新快速）', '明石・姫路方面（快速）'],
+          busStop: '三宮駅前 バス乗り場',
+          buses: ['2系統 阪急六甲行き', '7系統 神戸駅前行き']
+        },
+        '東京駅': {
+          station: 'JR東京駅',
+          trains: ['品川・渋谷方面（山手線）', '新宿・高尾方面（中央線）'],
+          busStop: '東京駅丸の内南口 バス停',
+          buses: ['都05-1 晴海埠頭行き', '東43 荒川土手行き']
+        }
+      };
+
+      const matched = Object.keys(presets).find(k => cleanName.includes(k));
+      const data = matched ? presets[matched] : {
+        station: `${cleanName} 最寄り駅`,
+        trains: ['上り・都心方面（快速）', '下り・郊外方面（普通）'],
+        busStop: `${cleanName} 駅前バス停`,
+        buses: ['10系統 駅前循環バス', '24系統 総合病院・市役所行き']
+      };
+
+      document.getElementById('trainStationName').textContent = data.station;
+      document.getElementById('busStopName').textContent = data.busStop;
+
+      const now = new Date();
+      currentTrainSchedule = [
+        { dest: data.trains[0], time: new Date(now.getTime() + 4 * 60000 + 25000) },
+        { dest: data.trains[1], time: new Date(now.getTime() + 12 * 60000 + 10000) }
+      ];
+      currentBusSchedule = [
+        { dest: data.buses[0], time: new Date(now.getTime() + 2 * 60000 + 40000) },
+        { dest: data.buses[1], time: new Date(now.getTime() + 15 * 60000 + 5000) }
+      ];
+
+      renderDepartures();
+    }
+
+    function renderDepartures() {
+      const now = new Date();
+
+      const formatList = (list, typeClass) => {
+        list.forEach(item => {
+          if (item.time <= now) {
+            item.time = new Date(now.getTime() + 14 * 60000);
+          }
+        });
+        list.sort((a, b) => a.time - b.time);
+
+        return list.slice(0, 2).map((item, idx) => {
+          const diffMs = item.time - now;
+          const diffMins = Math.floor(diffMs / 60000);
+          const timeStr = item.time.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+          const isUrgent = diffMins <= 3;
+
+          return `
+            <div class="departure-item ${typeClass}">
+              <div class="dep-info">
+                <span class="dep-dest">${idx === 0 ? '先発' : '次発'}：${item.dest}</span>
+                <span class="dep-time">${timeStr} 発</span>
+              </div>
+              <div class="mins ${isUrgent ? 'urgent' : ''}">
+                ${diffMins === 0 ? 'まもなく' : diffMins + '<span>分後</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      if (currentTrainSchedule.length) {
+        document.getElementById('trainList').innerHTML = formatList(currentTrainSchedule, 'train-item');
+      }
+      if (currentBusSchedule.length) {
+        document.getElementById('busList').innerHTML = formatList(currentBusSchedule, 'bus-item');
+      }
+    }
+
+    async function fetchWeather(lat, lon) {
+      const grid = document.getElementById('weatherGrid');
+      grid.innerHTML = '<div class="status-msg">天気を取得中...</div>';
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const daily = data.daily;
+
+        const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+        let html = '';
+
+        for (let i = 0; i < 7; i++) {
+          const dateObj = new Date(daily.time[i]);
+          const dateLabel = i === 0 ? '今日' : `${dateObj.getMonth() + 1}/${dateObj.getDate()}(${weekdays[dateObj.getDay()]})`;
+          const icon = getWeatherIcon(daily.weather_code[i]);
+          const maxT = Math.round(daily.temperature_2m_max[i]);
+          const minT = Math.round(daily.temperature_2m_min[i]);
+          const pop = daily.precipitation_probability_max[i] ?? '-';
+
+          html += `
+            <div class="w-day">
+              <div class="w-date">${dateLabel}</div>
+              <div class="w-icon">${icon}</div>
+              <div class="w-temp">
+                <span class="w-max">${maxT}°</span> / <span class="w-min">${minT}°</span>
+              </div>
+              <div class="w-pop">💧${pop}%</div>
+            </div>
+          `;
+        }
+        grid.innerHTML = html;
+      } catch (err) {
+        console.error(err);
+        grid.innerHTML = '<div class="status-msg">天気データの取得に失敗しました</div>';
+      }
+    }
+
+    function getWeatherIcon(code) {
+      if (code === 0) return '☀️';
+      if (code <= 3) return '⛅';
+      if (code <= 48) return '🌫️';
+      if (code <= 67) return '🌧️';
+      if (code <= 77) return '❄️';
+      if (code <= 82) return '🌦️';
+      if (code <= 86) return '🌨️';
+      return '⛈️';
+    }
+    </script>
+</body>
+</html>
