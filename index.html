@@ -8,20 +8,52 @@
     :root {
       --bg: #f1f5f9;
       --card: #ffffff;
+      --sub-card: #f8fafc;
       --text: #0f172a;
       --sub: #64748b;
       --primary: #2563eb;
+      --clock-bg: #dbeafe;
+      --badge-bg: #e2e8f0;
+      --holiday-bg: #fee2e2;
+      --holiday-text: #b91c1c;
       --liner: #0284c7;
       --bus-local: #059669;
       --bus-airport: #d97706;
       --border: #e2e8f0;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --urgent: #dc2626;
+      --temp-max: #ef4444;
+      --temp-min: #3b82f6;
     }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --sub-card: #0f172a;
+      --text: #f8fafc;
+      --sub: #94a3b8;
+      --primary: #60a5fa;
+      --clock-bg: #1e3a8a;
+      --badge-bg: #334155;
+      --holiday-bg: #7f1d1d;
+      --holiday-text: #fecaca;
+      --liner: #38bdf8;
+      --bus-local: #34d399;
+      --bus-airport: #fbbf24;
+      --border: #334155;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --urgent: #f87171;
+      --temp-max: #f87171;
+      --temp-min: #60a5fa;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      transition: background-color 0.2s, color 0.2s;
       padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     }
     .container {
@@ -51,26 +83,45 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #e2e8f0;
+      background: var(--badge-bg);
       color: var(--text);
     }
     .day-type-badge.holiday {
-      background: #fee2e2;
-      color: #b91c1c;
+      background: var(--holiday-bg);
+      color: var(--holiday-text);
     }
     .clock-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .clock {
       font-size: 1.05rem;
       font-weight: 700;
       color: var(--primary);
-      background: #dbeafe;
+      background: var(--clock-bg);
       padding: 6px 14px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
+    }
+    .theme-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+    }
+    .theme-btn:active {
+      transform: scale(0.96);
     }
     .grid-routes {
       display: grid;
@@ -85,8 +136,9 @@
       background: var(--card);
       border-radius: 16px;
       padding: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      box-shadow: var(--shadow);
       border: 1px solid var(--border);
+      transition: background-color 0.2s, border-color 0.2s;
     }
     .card-header {
       display: flex;
@@ -113,6 +165,9 @@
       color: #fff;
       white-space: nowrap;
     }
+    body.dark .badge {
+      color: #0f172a;
+    }
     .badge.liner { background: var(--liner); }
     .badge.local { background: var(--bus-local); }
     .badge.airport { background: var(--bus-airport); }
@@ -131,9 +186,10 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 12px;
-      background: #f8fafc;
+      background: var(--sub-card);
       border-radius: 12px;
       border-left: 4px solid var(--primary);
+      transition: background-color 0.2s;
     }
     .departure-item.liner-item { border-left-color: var(--liner); }
     .departure-item.local-item { border-left-color: var(--bus-local); }
@@ -164,7 +220,7 @@
       font-weight: 600;
       margin-left: 2px;
     }
-    .urgent { color: #dc2626; }
+    .urgent { color: var(--urgent); }
     .weather-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -176,11 +232,12 @@
       }
     }
     .w-day {
-      background: #f8fafc;
+      background: var(--sub-card);
       border-radius: 12px;
       padding: 10px 6px;
       text-align: center;
       border: 1px solid var(--border);
+      transition: background-color 0.2s, border-color 0.2s;
     }
     .w-date {
       font-size: 0.82rem;
@@ -195,8 +252,8 @@
       font-size: 0.88rem;
       font-weight: 700;
     }
-    .w-max { color: #ef4444; }
-    .w-min { color: #3b82f6; }
+    .w-max { color: var(--temp-max); }
+    .w-min { color: var(--temp-min); }
     .w-pop {
       font-size: 0.76rem;
       color: var(--sub);
@@ -213,7 +270,7 @@
       text-align: center;
       color: var(--sub);
       font-size: 0.88rem;
-      background: #f8fafc;
+      background: var(--sub-card);
       border-radius: 10px;
     }
   </style>
@@ -227,6 +284,7 @@
       </div>
       <div class="clock-group">
         <div class="clock" id="clock">--:--:--</div>
+        <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="ダークモード切替">🌙 ダーク</button>
       </div>
     </header>
 
@@ -303,6 +361,35 @@
     const ROKKO_ISLAND_LAT = 34.6889;
     const ROKKO_ISLAND_LON = 135.2694;
 
+    // ダークモードの初期化と切り替え
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark', isDark);
+      const btn = document.getElementById('themeToggle');
+      if (btn) {
+        btn.textContent = isDark ? '☀️ ライト' : '🌙 ダーク';
+      }
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('rokko_dashboard_theme');
+      if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved === 'dark');
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark);
+      }
+    }
+
+    function toggleTheme() {
+      const nextDark = !document.body.classList.contains('dark');
+      applyTheme(nextDark);
+      try {
+        localStorage.setItem('rokko_dashboard_theme', nextDark ? 'dark' : 'light');
+      } catch (e) {
+        // file:// 制限等で保存できない場合は無視
+      }
+    }
+
     function buildHourlyTimes(startHour, endHour, minutesList) {
       const list = [];
       for (let h = startHour; h <= endHour; h++) {
@@ -346,7 +433,6 @@
       return day === 0 || day === 6;
     }
 
-    // 単一路線の直近2本を取得
     function getNextDepartures(routeKey, now) {
       const route = TIMETABLES[routeKey];
       const upcoming = [];
@@ -373,7 +459,6 @@
       return upcoming;
     }
 
-    // 複数路線（神戸空港・関西空港）を合算して時系列順に直近2本を取得
     function getMergedAirportDepartures(now) {
       const merged = [];
       const keys = ['ukb', 'kix'];
@@ -517,6 +602,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
       updateAll();
       fetchWeather();
       setInterval(updateAll, 1000);
